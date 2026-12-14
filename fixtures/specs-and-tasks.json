@@ -212,7 +212,7 @@
       "description": "Admin UI to configure per-project hold window",
       "status": "review",
       "assignee": "usr_ren",
-      "delegated_to": "sess_9f2e",
+      "delegated_to": null,
       "delegation_history": ["sess_9f2e"],
       "blocks": [],
       "blocked_by": ["task_t511"],

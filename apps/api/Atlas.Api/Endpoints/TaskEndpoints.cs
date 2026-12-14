@@ -60,6 +60,16 @@ public static class TaskEndpoints
 
 internal sealed record TaskRow
 {
+    public const string SelectColumns = """
+        SELECT id, workspace, parent_spec, parent_task, title, description, status,
+               assignee, delegated_to, delegation_history::text AS delegation_history,
+               blocks::text AS blocks, blocked_by::text AS blocked_by,
+               context_bundle_override, agent_budget::text AS agent_budget, risk,
+               paths::text AS paths, proposed_by, approved_by,
+               created_at, updated_at, completed_at
+        FROM task
+        """;
+
     public string id { get; init; } = default!;
     public string workspace { get; init; } = default!;
     public string parent_spec { get; init; } = default!;

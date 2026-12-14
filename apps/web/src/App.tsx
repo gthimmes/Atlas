@@ -219,7 +219,7 @@ function ComingSoon({ view }: { view: View }) {
       run: {
         heading: 'Agent Run Panel',
         phase: 'Phase 3 — not built yet',
-        body: "When it lands: a live view of an agent session. Model, context budget, cost, activity stream (reads · edits · tool calls · decisions · elicitations), and sub-agents spawned. You'll be able to answer elicitations (clarifying questions) here and watch acceptance chips flip in real time.",
+        body: "Agent sessions already run (open a task in the Work Graph to see them). When this panel lands: a live view of an agent session. Model, context budget, cost, activity stream (reads · edits · tool calls · decisions · elicitations), and sub-agents spawned. You'll be able to answer elicitations (clarifying questions) here and watch acceptance chips flip in real time.",
         helpSection: 'concepts',
       },
       digest: {

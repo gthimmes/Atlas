@@ -9,17 +9,20 @@ fresh Atlas workspace with the Meridian Payments reference scenario.
 - **`specs-and-tasks.json`** — one in-flight spec (S-142, risk-aware
   auto-merge), 4 tasks across human and agent assignees, with full
   acceptance criteria and readiness breakdown.
+- **`sessions.json`** — the three agent sessions those tasks reference
+  (two complete, one awaiting human input), their activity, and the
+  verification evidence each submitted.
 
 ## Load order
 
 1. `workspace.json` (workspace → users → agents)
 2. `specs-and-tasks.json` (spec → tasks; acceptance is embedded)
+3. `sessions.json` (sessions → activity → evidence)
 
 ## Extending
 
 Additional fixtures to add as milestones land:
 
-- `sessions.json` (M3): agent sessions + activity
 - `bundles.json` (M3): context bundles
 - `pitches.json` (M5): pitches with hill tracks
 - `digest.json` (M4): a morning's worth of digest items

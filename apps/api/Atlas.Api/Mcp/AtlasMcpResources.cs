@@ -92,4 +92,33 @@ public sealed class AtlasMcpResources
         if (row is null) throw new McpException($"E_NOT_FOUND: task {id} not found");
         return JsonSerializer.Serialize(row.Materialize(), json.Value.SerializerOptions);
     }
+
+    [McpServerResource(UriTemplate = "workspace://sessions/{id}", Name = "session", MimeType = "application/json")]
+    [Description("An agent session: status, task, budget use, heartbeat and verification evidence reference.")]
+    public static async Task<string> GetSession(
+        IAtlasConnectionFactory factory, IOptions<JsonOptions> json, string id, CancellationToken ct)
+    {
+        using var conn = factory.Open();
+        var row = await conn.QuerySingleOrDefaultAsync<SessionRow>(new CommandDefinition(
+            $"{SessionRow.SelectColumns} WHERE id = @id;", new { id }, cancellationToken: ct));
+        if (row is null) throw new McpException($"E_NOT_FOUND: session {id} not found");
+        return JsonSerializer.Serialize(row.Materialize(), json.Value.SerializerOptions);
+    }
+
+    [McpServerResource(UriTemplate = "workspace://sessions/{id}/activity", Name = "session-activity", MimeType = "application/json")]
+    [Description("The session's activity feed, oldest first.")]
+    public static async Task<string> GetSessionActivity(
+        IAtlasConnectionFactory factory, IOptions<JsonOptions> json, string id, CancellationToken ct)
+    {
+        using var conn = factory.Open();
+        var exists = await conn.ExecuteScalarAsync<int?>(new CommandDefinition(
+            "SELECT 1 FROM agent_session WHERE id = @id;", new { id }, cancellationToken: ct));
+        if (exists is null) throw new McpException($"E_NOT_FOUND: session {id} not found");
+        var rows = await conn.QueryAsync<ActivityRow>(new CommandDefinition("""
+            SELECT id, session, at, kind, payload::text AS payload
+            FROM session_activity WHERE session = @id ORDER BY seq LIMIT 200;
+            """, new { id }, cancellationToken: ct));
+        var items = rows.Select(r => r.Materialize()).ToList();
+        return JsonSerializer.Serialize(new { items, next_cursor = (string?)null }, json.Value.SerializerOptions);
+    }
 }

@@ -1,0 +1,349 @@
+{
+  "sessions": [
+    {
+      "id": "sess_7c1a",
+      "workspace": "ws_meridian",
+      "agent_identity": "agt_be",
+      "accountable_human": "usr_dani",
+      "task": "task_t511",
+      "parent_session": null,
+      "model": "claude-opus-4-7",
+      "tools_available": [
+        "spec.propose_edit",
+        "task.claim",
+        "task.submit_evidence",
+        "session.heartbeat",
+        "session.complete"
+      ],
+      "skills": ["@skill/test-first"],
+      "mcp_endpoints": ["workspace://", "github://"],
+      "context_budget": { "tokens_used": 142000, "tokens_max": 200000, "compactions": 1 },
+      "cost_acu": 1840,
+      "started_at": "2026-04-15T13:05:00Z",
+      "last_heartbeat": "2026-04-15T16:41:30Z",
+      "completed_at": "2026-04-15T16:42:00Z",
+      "sub_agents": [],
+      "activity_count": 3,
+      "status": "complete",
+      "emitted_decisions": [],
+      "verification_evidence": "ev_7c1a01"
+    },
+    {
+      "id": "sess_9f2e",
+      "workspace": "ws_meridian",
+      "agent_identity": "agt_fe",
+      "accountable_human": "usr_ren",
+      "task": "task_t512",
+      "parent_session": null,
+      "model": "claude-opus-4-7",
+      "tools_available": [
+        "spec.propose_edit",
+        "task.claim",
+        "task.submit_evidence",
+        "session.heartbeat",
+        "session.complete"
+      ],
+      "skills": [],
+      "mcp_endpoints": ["workspace://", "github://"],
+      "context_budget": { "tokens_used": 88000, "tokens_max": 200000, "compactions": 0 },
+      "cost_acu": 1210,
+      "started_at": "2026-04-22T15:20:00Z",
+      "last_heartbeat": "2026-04-22T17:59:40Z",
+      "completed_at": "2026-04-22T18:00:00Z",
+      "sub_agents": [],
+      "activity_count": 3,
+      "status": "complete",
+      "emitted_decisions": [],
+      "verification_evidence": "ev_9f2e01"
+    },
+    {
+      "id": "sess_2b4d",
+      "workspace": "ws_meridian",
+      "agent_identity": "agt_fe",
+      "accountable_human": "usr_ale",
+      "task": "task_t513",
+      "parent_session": null,
+      "model": "claude-opus-4-7",
+      "tools_available": [
+        "spec.propose_edit",
+        "task.claim",
+        "task.submit_evidence",
+        "session.heartbeat",
+        "session.complete"
+      ],
+      "skills": [],
+      "mcp_endpoints": ["workspace://", "github://"],
+      "context_budget": { "tokens_used": 61000, "tokens_max": 200000, "compactions": 0 },
+      "cost_acu": 640,
+      "started_at": "2026-04-22T19:30:00Z",
+      "last_heartbeat": "2026-04-22T22:00:00Z",
+      "completed_at": null,
+      "sub_agents": [],
+      "activity_count": 2,
+      "status": "awaiting_input",
+      "emitted_decisions": [],
+      "verification_evidence": "ev_2b4d01"
+    }
+  ],
+  "activity": [
+    {
+      "id": "act_7c1a_01",
+      "session": "sess_7c1a",
+      "at": "2026-04-15T13:05:10Z",
+      "kind": "tool_call",
+      "payload": { "tool": "task.claim", "summary": "claimed task_t511 at trust tier L1" }
+    },
+    {
+      "id": "act_7c1a_02",
+      "session": "sess_7c1a",
+      "at": "2026-04-15T16:41:00Z",
+      "kind": "tool_call",
+      "payload": {
+        "tool": "task.submit_evidence",
+        "summary": "submitted ev_7c1a01: all 4 criteria passing"
+      }
+    },
+    {
+      "id": "act_7c1a_03",
+      "session": "sess_7c1a",
+      "at": "2026-04-15T16:42:00Z",
+      "kind": "tool_call",
+      "payload": { "tool": "session.complete", "summary": "completed with ev_7c1a01" }
+    },
+    {
+      "id": "act_9f2e_01",
+      "session": "sess_9f2e",
+      "at": "2026-04-22T15:20:10Z",
+      "kind": "tool_call",
+      "payload": { "tool": "task.claim", "summary": "claimed task_t512 at trust tier L1" }
+    },
+    {
+      "id": "act_9f2e_02",
+      "session": "sess_9f2e",
+      "at": "2026-04-22T17:59:00Z",
+      "kind": "tool_call",
+      "payload": {
+        "tool": "task.submit_evidence",
+        "summary": "submitted ev_9f2e01: all 4 criteria passing"
+      }
+    },
+    {
+      "id": "act_9f2e_03",
+      "session": "sess_9f2e",
+      "at": "2026-04-22T18:00:00Z",
+      "kind": "tool_call",
+      "payload": { "tool": "session.complete", "summary": "completed with ev_9f2e01" }
+    },
+    {
+      "id": "act_2b4d_01",
+      "session": "sess_2b4d",
+      "at": "2026-04-22T19:30:10Z",
+      "kind": "tool_call",
+      "payload": { "tool": "task.claim", "summary": "claimed task_t513 at trust tier L1" }
+    },
+    {
+      "id": "act_2b4d_02",
+      "session": "sess_2b4d",
+      "at": "2026-04-22T22:00:00Z",
+      "kind": "tool_call",
+      "payload": {
+        "tool": "task.submit_evidence",
+        "summary": "submitted ev_2b4d01: not all criteria passing — needs a human"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev_7c1a01",
+      "session": "sess_7c1a",
+      "task": "task_t511",
+      "submitted_at": "2026-04-15T16:41:00Z",
+      "schema_version": 1,
+      "tests_added": [
+        {
+          "repo": "meridian/payments@main",
+          "path": "tests/merge/scheduler.test.ts",
+          "symbol": "holds amber PRs for the configured window",
+          "generated": true
+        }
+      ],
+      "tests_modified": [],
+      "benchmarks": [
+        {
+          "metric": "merge_latency_p50",
+          "baseline": 71,
+          "result": 74,
+          "unit": "s",
+          "delta_pct": 4.2
+        }
+      ],
+      "recordings": [],
+      "diff_clusters": [
+        {
+          "intent": "Hold amber-classified PRs before auto-merge",
+          "files": [
+            { "path": "src/merge/scheduler.ts", "added": 164, "removed": 12 },
+            { "path": "src/merge/hold.ts", "added": 88, "removed": 0 }
+          ],
+          "commit_range": {
+            "from": "3f2a9bd8c1e4f7a2b5d9c3e8f1a6b4d7e9c2f1a5",
+            "to": "8d1c4e7f2a9b3c6d5e8f1a4b7c2d9e6f3a5b8c1d"
+          }
+        }
+      ],
+      "self_assessment": [
+        {
+          "criterion": "ac_1",
+          "status": "passing",
+          "rationale": "Green path untouched; p50 benchmark at 74s against the 90s budget.",
+          "evidence_refs": ["benchmarks/merge_latency_p50"]
+        },
+        {
+          "criterion": "ac_2",
+          "status": "passing",
+          "rationale": "Scheduler integration test holds amber PRs for the configured window.",
+          "evidence_refs": ["tests/merge/scheduler.test.ts"]
+        },
+        {
+          "criterion": "ac_3",
+          "status": "passing",
+          "rationale": "Property test over generated classifier outputs keeps red PRs out of the queue.",
+          "evidence_refs": ["tests/merge/scheduler.test.ts"]
+        },
+        {
+          "criterion": "ac_4",
+          "status": "passing",
+          "rationale": "Sampled merges are tagged by the scheduler and picked up by the digest query.",
+          "evidence_refs": ["tests/merge/scheduler.test.ts"]
+        }
+      ],
+      "deviations": []
+    },
+    {
+      "id": "ev_9f2e01",
+      "session": "sess_9f2e",
+      "task": "task_t512",
+      "submitted_at": "2026-04-22T17:59:00Z",
+      "schema_version": 1,
+      "tests_added": [
+        {
+          "repo": "meridian/payments@main",
+          "path": "tests/ui/admin/HoldConfig.test.tsx",
+          "symbol": "saves the per-project hold window",
+          "generated": true
+        }
+      ],
+      "tests_modified": [],
+      "benchmarks": [],
+      "recordings": [
+        {
+          "kind": "image",
+          "url": "https://artifacts.meridian.example/sess_9f2e/hold-config.png",
+          "caption": "Hold-window config form, dark theme"
+        }
+      ],
+      "diff_clusters": [
+        {
+          "intent": "Admin UI for the per-project hold window",
+          "files": [{ "path": "src/ui/admin/HoldConfig.tsx", "added": 212, "removed": 4 }],
+          "commit_range": {
+            "from": "8d1c4e7f2a9b3c6d5e8f1a4b7c2d9e6f3a5b8c1d",
+            "to": "c7e2a5b8d1f4c9e6a3b7d2f5c8e1a4b9d6f3c2e7"
+          }
+        }
+      ],
+      "self_assessment": [
+        {
+          "criterion": "ac_1",
+          "status": "passing",
+          "rationale": "UI-only change; merge fast path untouched.",
+          "evidence_refs": []
+        },
+        {
+          "criterion": "ac_2",
+          "status": "passing",
+          "rationale": "Configured window round-trips to the scheduler in the component test.",
+          "evidence_refs": ["tests/ui/admin/HoldConfig.test.tsx"]
+        },
+        {
+          "criterion": "ac_3",
+          "status": "passing",
+          "rationale": "No classifier or queue changes in this task.",
+          "evidence_refs": []
+        },
+        {
+          "criterion": "ac_4",
+          "status": "passing",
+          "rationale": "No digest changes in this task.",
+          "evidence_refs": []
+        }
+      ],
+      "deviations": []
+    },
+    {
+      "id": "ev_2b4d01",
+      "session": "sess_2b4d",
+      "task": "task_t513",
+      "submitted_at": "2026-04-22T22:00:00Z",
+      "schema_version": 1,
+      "tests_added": [
+        {
+          "repo": "meridian/payments@main",
+          "path": "tests/digest/held.test.tsx",
+          "symbol": "lists held PRs in the morning digest",
+          "generated": true
+        }
+      ],
+      "tests_modified": [],
+      "benchmarks": [],
+      "recordings": [],
+      "diff_clusters": [
+        {
+          "intent": "Held-PR section in the morning digest",
+          "files": [
+            { "path": "src/digest/sections/held.tsx", "added": 96, "removed": 0 },
+            { "path": "src/digest/query.ts", "added": 31, "removed": 6 }
+          ],
+          "commit_range": {
+            "from": "c7e2a5b8d1f4c9e6a3b7d2f5c8e1a4b9d6f3c2e7",
+            "to": "a4b9d6f3c2e7c7e2a5b8d1f4c9e6a3b7d2f5c8e1"
+          }
+        }
+      ],
+      "self_assessment": [
+        {
+          "criterion": "ac_1",
+          "status": "passing",
+          "rationale": "Digest-only change; merge fast path untouched.",
+          "evidence_refs": []
+        },
+        {
+          "criterion": "ac_2",
+          "status": "passing",
+          "rationale": "Held PRs surface with their remaining hold time.",
+          "evidence_refs": ["tests/digest/held.test.tsx"]
+        },
+        {
+          "criterion": "ac_3",
+          "status": "passing",
+          "rationale": "No classifier or queue changes in this task.",
+          "evidence_refs": []
+        },
+        {
+          "criterion": "ac_4",
+          "status": "flaky",
+          "rationale": "Sampled-merge digest test passes 4 of 5 runs; the digest query races the merge event.",
+          "evidence_refs": ["tests/digest/held.test.tsx"]
+        }
+      ],
+      "deviations": [
+        {
+          "from_spec_section": "acceptance",
+          "description": "ac_4 is flaky in the digest suite",
+          "justification": "Needs a human call on whether the digest should wait for the merge event.",
+          "escalate": true
+        }
+      ]
+    }
+  ]
+}

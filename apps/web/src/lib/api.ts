@@ -2,7 +2,14 @@
 // move to TanStack Query for caching in Phase 2 once we have more than
 // one surface consuming a given resource.
 
-import type { ReadinessBreakdown, Spec, Task, User } from '@atlas/schema';
+import type {
+  AgentSession,
+  ReadinessBreakdown,
+  Spec,
+  Task,
+  User,
+  VerificationEvidence,
+} from '@atlas/schema';
 
 export interface ProjectSummary {
   id: string;
@@ -100,6 +107,18 @@ export async function getReadiness(id: string): Promise<ReadinessBreakdown> {
 
 export async function getTask(id: string): Promise<Task> {
   return request<Task>(`/v1/tasks/${id}`);
+}
+
+/** Agent sessions that have worked (or are working) a task, newest first. */
+export async function listSessions(query: {
+  task: string;
+}): Promise<{ items: AgentSession[]; next_cursor: string | null }> {
+  return request(`/v1/sessions?task=${encodeURIComponent(query.task)}`);
+}
+
+/** The session's latest verification evidence. Rejects with E_NOT_FOUND when none was submitted. */
+export async function getSessionEvidence(sessionId: string): Promise<VerificationEvidence> {
+  return request<VerificationEvidence>(`/v1/sessions/${sessionId}/evidence`);
 }
 
 export async function createTask(body: {

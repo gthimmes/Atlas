@@ -124,6 +124,28 @@ public sealed class TaskProjection(JsonSerializerOptions jsonOptions)
                         new { id = taskId, by = p.ApprovedBy }, transaction: tx, cancellationToken: ct));
                     break;
                 }
+            case TaskEventKinds.Delegated:
+                {
+                    var p = (TaskDelegated)payload;
+                    await conn.ExecuteAsync(new CommandDefinition("""
+                        UPDATE task
+                        SET delegated_to = @session,
+                            delegation_history = CASE
+                              WHEN delegation_history @> jsonb_build_array(@session::text) THEN delegation_history
+                              ELSE delegation_history || jsonb_build_array(@session::text)
+                            END
+                        WHERE id = @id;
+                        """, new { id = taskId, session = p.Session }, transaction: tx, cancellationToken: ct));
+                    break;
+                }
+            case TaskEventKinds.DelegationEnded:
+                {
+                    var p = (TaskDelegationEnded)payload;
+                    await conn.ExecuteAsync(new CommandDefinition(
+                        "UPDATE task SET delegated_to = NULL WHERE id = @id AND delegated_to = @session;",
+                        new { id = taskId, session = p.Session }, transaction: tx, cancellationToken: ct));
+                    break;
+                }
             default:
                 throw new InvalidOperationException($"unknown task event kind: {kind}");
         }

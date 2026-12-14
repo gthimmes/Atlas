@@ -1,4 +1,4 @@
-.PHONY: help install codegen dev dev-api dev-web db-up db-down seed demo-agent test test-unit test-int test-e2e lint typecheck format clean
+.PHONY: help install codegen dev dev-api dev-web db-up db-down seed demo-agent demo-session test test-unit test-int test-e2e lint typecheck format clean
 
 # Detect pnpm on PATH; fall back to the Windows LOCALAPPDATA install.
 PNPM ?= $(shell command -v pnpm 2>/dev/null || echo "$(LOCALAPPDATA)/pnpm/pnpm")
@@ -36,6 +36,9 @@ dev: db-up ## Start db + api + web (run in separate terminals in practice)
 
 demo-agent: ## Create a draft spec + watch the MCP agent lift it (Claude if ANTHROPIC_API_KEY is set, mock otherwise)
 	$(PNPM) --filter @atlas/readiness-lifter run demo
+
+demo-session: ## Create a ready task + watch an agent work it through a full session (start, claim, evidence, complete)
+	$(PNPM) --filter @atlas/task-runner run demo
 
 test-unit: ## Run unit tests (TS + .NET)
 	$(PNPM) test

@@ -3,6 +3,7 @@ packages:
   - 'apps/web'
   - 'apps/e2e'
   - 'apps/agents/readiness-lifter'
+  - 'apps/agents/task-runner'
 
 onlyBuiltDependencies:
   - esbuild

@@ -53,7 +53,7 @@ public sealed class AtlasMcpTools
     }
 
     [McpServerTool(Name = "task.update", Idempotent = false)]
-    [Description("Update a task. Status changes are validated against the legal state machine (backlog → ready → in_progress → in_review → done, plus blocked/cancelled edges); illegal transitions fail with E_POLICY_DENIED.")]
+    [Description("Update a task. Status changes are validated against the legal state machine (proposed → ready → in_flight → review → done, plus blocked/cancelled edges); illegal transitions fail with E_POLICY_DENIED.")]
     public static async Task<CallToolResult> UpdateTask(
         TaskToolService service,
         IHttpContextAccessor http,
@@ -71,6 +71,78 @@ public sealed class AtlasMcpTools
             new TaskUpdateRequest(task, status, title, description, assignee, paths, risk),
             Actor(http), ct);
         return Serialize(outcome, json, id => new { id });
+    }
+
+    [McpServerTool(Name = "session.start", Idempotent = false)]
+    [Description("Start an agent session on a task. The task must have approved_by. The session starts pending: call task.claim next, then session.heartbeat every 30s (3 missed beats flip it to stale and further calls fail with E_SESSION_STALE).")]
+    public static async Task<CallToolResult> StartSession(
+        SessionService service,
+        IHttpContextAccessor http,
+        IOptions<JsonOptions> json,
+        [Description("Task id (task_*) this session will work on")] string task,
+        [Description("Agent identity (agt_*); defaults to, and must match, the token's agent")] string? agent = null,
+        [Description("Budget override: { acu_ceiling, wall_clock_ceiling_sec }. Defaults to the task's agent_budget.")] SessionBudget? budget = null,
+        [Description("Skill refs, e.g. @skill/test-first")] IReadOnlyList<string>? skills = null,
+        CancellationToken ct = default)
+    {
+        var outcome = await service.StartAsync(new SessionStartRequest(task, agent, budget, skills), Actor(http), ct);
+        return Serialize(outcome, json);
+    }
+
+    [McpServerTool(Name = "task.claim", Idempotent = true)]
+    [Description("Claim a task for a pending session. Checks the agent's trust tier against the task's risk (green: any tier, amber: L1+, red: L2); activates the session and moves the task to in_flight. Returns the task.")]
+    public static async Task<CallToolResult> ClaimTask(
+        SessionService service,
+        IHttpContextAccessor http,
+        IOptions<JsonOptions> json,
+        [Description("Task id (task_*)")] string task,
+        [Description("Session id (sess_*) claiming the task")] string @as,
+        CancellationToken ct = default)
+    {
+        var outcome = await service.ClaimAsync(new TaskClaimRequest(task, @as), Actor(http), ct);
+        return Serialize(outcome, json);
+    }
+
+    [McpServerTool(Name = "session.heartbeat", Idempotent = true)]
+    [Description("Keep a session alive. Call every 30 seconds while the session is pending or active.")]
+    public static async Task<CallToolResult> Heartbeat(
+        SessionService service,
+        IHttpContextAccessor http,
+        IOptions<JsonOptions> json,
+        [Description("Session id (sess_*)")] string session,
+        CancellationToken ct = default)
+    {
+        var outcome = await service.HeartbeatAsync(new SessionHeartbeatRequest(session), Actor(http), ct);
+        return Serialize(outcome, json);
+    }
+
+    [McpServerTool(Name = "task.submit_evidence", Idempotent = false)]
+    [Description("Submit verification evidence for a task. Requires at least one of tests_added/tests_modified, at least one diff_clusters entry, and a self_assessment entry { criterion, status, rationale, evidence_refs } for every acceptance criterion on the parent spec. Any non-passing criterion moves the session to awaiting_input. Returns the stored VerificationEvidence (use its id with session.complete).")]
+    public static async Task<CallToolResult> SubmitEvidence(
+        SessionService service,
+        IHttpContextAccessor http,
+        IOptions<JsonOptions> json,
+        [Description("Task id (task_*)")] string task,
+        [Description("Session id (sess_*)")] string session,
+        [Description("Evidence object: tests_added, tests_modified, benchmarks, recordings, diff_clusters, self_assessment, deviations")] JsonElement evidence,
+        CancellationToken ct = default)
+    {
+        var outcome = await service.SubmitEvidenceAsync(new SubmitEvidenceRequest(task, session, evidence), Actor(http), ct);
+        return Serialize(outcome, json);
+    }
+
+    [McpServerTool(Name = "session.complete", Idempotent = false)]
+    [Description("Complete a session with its latest evidence. Every acceptance criterion must be self-assessed as passing. Moves the task to review for a human.")]
+    public static async Task<CallToolResult> CompleteSession(
+        SessionService service,
+        IHttpContextAccessor http,
+        IOptions<JsonOptions> json,
+        [Description("Session id (sess_*)")] string session,
+        [Description("Evidence id (ev_*) returned by task.submit_evidence")] string evidence_id,
+        CancellationToken ct = default)
+    {
+        var outcome = await service.CompleteAsync(new SessionCompleteRequest(session, evidence_id), Actor(http), ct);
+        return Serialize(outcome, json);
     }
 
     private static string? Actor(IHttpContextAccessor http) =>

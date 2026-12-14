@@ -27,6 +27,7 @@ public static class Seeder
         // Wipe read-model tables in FK-safe order (event_log cleared too for seed clean-slate).
         foreach (var table in new[]
                  {
+                     "verification_evidence", "session_activity", "agent_session",
                      "agent_token", "task", "spec", "agent_identity", "atlas_user",
                      "project", "workspace", "event_log"
                  })
@@ -62,6 +63,18 @@ public static class Seeder
             await InsertTask(conn, tx, t);
         }
 
+        var sessionsPath = Path.Combine(fixtureDir, "sessions.json");
+        if (File.Exists(sessionsPath))
+        {
+            using var sessions = await JsonDocument.ParseAsync(File.OpenRead(sessionsPath));
+            foreach (var s in sessions.RootElement.GetProperty("sessions").EnumerateArray())
+                await InsertSession(conn, tx, s);
+            foreach (var a in sessions.RootElement.GetProperty("activity").EnumerateArray())
+                await InsertActivity(conn, tx, a);
+            foreach (var e in sessions.RootElement.GetProperty("evidence").EnumerateArray())
+                await InsertEvidence(conn, tx, e);
+        }
+
         tx.Commit();
         Console.WriteLine("Seed complete.");
         Console.WriteLine("Dev agent tokens (local only, derived as atk_dev_<agent_id>):");
@@ -85,6 +98,71 @@ public static class Seeder
             agent = agentId,
             hash = Auth.AgentTokens.Hash($"atk_dev_{agentId}"),
         }, transaction: tx));
+
+    private static Task InsertSession(System.Data.IDbConnection conn, System.Data.IDbTransaction tx, JsonElement s) => conn.ExecuteAsync(new CommandDefinition("""
+        INSERT INTO agent_session (
+          id, workspace, agent_identity, accountable_human, task, parent_session, model,
+          tools_available, skills, mcp_endpoints, context_budget, cost_acu,
+          started_at, last_heartbeat, completed_at, sub_agents, activity_count, status,
+          emitted_decisions, verification_evidence
+        ) VALUES (
+          @id, @workspace, @agent_identity, @accountable_human, @task, @parent_session, @model,
+          @tools_available::jsonb, @skills::jsonb, @mcp_endpoints::jsonb, @context_budget::jsonb, @cost_acu,
+          @started_at, @last_heartbeat, @completed_at, @sub_agents::jsonb, @activity_count, @status,
+          @emitted_decisions::jsonb, @verification_evidence
+        );
+        """, new
+    {
+        id = s.GetProperty("id").GetString(),
+        workspace = s.GetProperty("workspace").GetString(),
+        agent_identity = s.GetProperty("agent_identity").GetString(),
+        accountable_human = s.GetProperty("accountable_human").GetString(),
+        task = OptString(s, "task"),
+        parent_session = OptString(s, "parent_session"),
+        model = s.GetProperty("model").GetString(),
+        tools_available = s.GetProperty("tools_available").GetRawText(),
+        skills = s.GetProperty("skills").GetRawText(),
+        mcp_endpoints = s.GetProperty("mcp_endpoints").GetRawText(),
+        context_budget = s.GetProperty("context_budget").GetRawText(),
+        cost_acu = s.GetProperty("cost_acu").GetDouble(),
+        started_at = DateTimeOffset.Parse(s.GetProperty("started_at").GetString()!),
+        last_heartbeat = DateTimeOffset.Parse(s.GetProperty("last_heartbeat").GetString()!),
+        completed_at = OptString(s, "completed_at") is { } done ? DateTimeOffset.Parse(done) : (DateTimeOffset?)null,
+        sub_agents = s.GetProperty("sub_agents").GetRawText(),
+        activity_count = s.GetProperty("activity_count").GetInt32(),
+        status = s.GetProperty("status").GetString(),
+        emitted_decisions = s.GetProperty("emitted_decisions").GetRawText(),
+        verification_evidence = OptString(s, "verification_evidence"),
+    }, transaction: tx));
+
+    private static Task InsertActivity(System.Data.IDbConnection conn, System.Data.IDbTransaction tx, JsonElement a) => conn.ExecuteAsync(new CommandDefinition("""
+        INSERT INTO session_activity (id, session, at, kind, payload)
+        VALUES (@id, @session, @at, @kind, @payload::jsonb);
+        """, new
+    {
+        id = a.GetProperty("id").GetString(),
+        session = a.GetProperty("session").GetString(),
+        at = DateTimeOffset.Parse(a.GetProperty("at").GetString()!),
+        kind = a.GetProperty("kind").GetString(),
+        payload = a.GetProperty("payload").GetRawText(),
+    }, transaction: tx));
+
+    private static Task InsertEvidence(System.Data.IDbConnection conn, System.Data.IDbTransaction tx, JsonElement e) => conn.ExecuteAsync(new CommandDefinition("""
+        INSERT INTO verification_evidence (id, session, task, submitted_at, all_passing, body)
+        VALUES (@id, @session, @task, @submitted_at, @all_passing, @body::jsonb);
+        """, new
+    {
+        id = e.GetProperty("id").GetString(),
+        session = e.GetProperty("session").GetString(),
+        task = e.GetProperty("task").GetString(),
+        submitted_at = DateTimeOffset.Parse(e.GetProperty("submitted_at").GetString()!),
+        all_passing = e.GetProperty("self_assessment").EnumerateArray()
+            .All(a => a.GetProperty("status").GetString() == "passing"),
+        body = e.GetRawText(),
+    }, transaction: tx));
+
+    private static string? OptString(JsonElement obj, string name) =>
+        obj.TryGetProperty(name, out var v) && v.ValueKind != JsonValueKind.Null ? v.GetString() : null;
 
     private static string LocateFixtures()
     {

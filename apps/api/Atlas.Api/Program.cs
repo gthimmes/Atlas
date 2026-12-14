@@ -35,7 +35,7 @@ builder.Services.AddAuthorization(o => o.AddPolicy(AgentTokenDefaults.Policy, p 
 // MCP workspace:// endpoint (api-contract.md). Stateless streamable HTTP:
 // every request authenticates independently, which matches the bearer-token
 // model and keeps the server horizontally scalable. resources/subscribe
-// lands with the session slice.
+// lands with the Run Panel slice (session activity SSE).
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMcpServer(o => o.ServerInfo = new Implementation
 {
@@ -58,6 +58,7 @@ app.MapMcp("/mcp").RequireAuthorization(AgentTokenDefaults.Policy);
 app.MapSpecEndpoints();
 app.MapTaskEndpoints();
 app.MapTaskToolEndpoints();
+app.MapSessionEndpoints();
 app.MapWorkspaceToolEndpoints();
 
 // Seed subcommand -- run with `dotnet run -- seed`. Kept sync so the

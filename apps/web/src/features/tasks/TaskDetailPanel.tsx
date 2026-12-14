@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Task } from '@atlas/schema';
 import { getTask, updateTask } from '../../lib/api.js';
+import { TaskSessions } from './TaskSessions.js';
 
 interface Props {
   taskId: string | null;
@@ -18,6 +19,8 @@ const STATUSES = [
   'cancelled',
 ] as const;
 
+const POLL_MS = 2000;
+
 export function TaskDetailPanel({ taskId, onClose, onUpdate }: Props) {
   const [task, setTask] = useState<Task | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -29,11 +32,17 @@ export function TaskDetailPanel({ taskId, onClose, onUpdate }: Props) {
       return;
     }
     let cancelled = false;
-    getTask(taskId)
-      .then((t) => !cancelled && setTask(t))
-      .catch((e: Error) => !cancelled && setErr(e.message));
+    const load = () =>
+      getTask(taskId)
+        .then((t) => !cancelled && setTask(t))
+        .catch((e: Error) => !cancelled && setErr(e.message));
+    void load();
+    // Agents move tasks too (claim → in_flight, complete → review); poll so
+    // the panel follows along. Replaced by SSE with the Run Panel slice.
+    const timer = setInterval(() => void load(), POLL_MS);
     return () => {
       cancelled = true;
+      clearInterval(timer);
     };
   }, [taskId]);
 
@@ -143,6 +152,9 @@ export function TaskDetailPanel({ taskId, onClose, onUpdate }: Props) {
               </ul>
             </Row>
           )}
+          <Row label="Agent sessions">
+            <TaskSessions taskId={task.id} pollMs={POLL_MS} />
+          </Row>
           {(task.blocks.length > 0 || task.blocked_by.length > 0) && (
             <Row label="Links">
               <div className="mono" style={{ fontSize: 11 }}>

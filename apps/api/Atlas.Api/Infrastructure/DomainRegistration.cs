@@ -33,6 +33,12 @@ public static class DomainRegistration
         services.AddScoped<SpecEditService>();
         services.AddScoped<TaskToolService>();
 
+        // Agent sessions: singleton (no scoped validators) so the stale
+        // sweeper can share it.
+        services.AddOptions<AgentSessionOptions>().BindConfiguration("Sessions");
+        services.AddSingleton<SessionService>();
+        services.AddHostedService<SessionStaleSweeper>();
+
         return services;
     }
 }

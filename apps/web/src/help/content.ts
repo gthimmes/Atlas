@@ -17,7 +17,8 @@ export const helpContent: HelpContent = {
       id: 'work-graph',
       title: 'The Work Graph',
       icon: '🕸️',
-      description: 'Reading the default view: spec tiles, task chips, edges, and the time scrubber.',
+      description:
+        'Reading the default view: spec tiles, task chips, edges, and the time scrubber.',
     },
     {
       id: 'specs',
@@ -339,23 +340,50 @@ Press \`Esc\` or the ✕ to close. The graph picks up your status change on its 
       id: 'agents-and-mcp',
       title: 'Agents & MCP: what works today',
       category: 'agents',
-      tags: ['agents', 'mcp', 'bearer', 'token', 'readiness-lifter', 'demo'],
+      tags: [
+        'agents',
+        'mcp',
+        'bearer',
+        'token',
+        'readiness-lifter',
+        'demo',
+        'session',
+        'evidence',
+        'heartbeat',
+        'trust tier',
+      ],
       body: `Since Phase 3.1, Atlas hosts a \`workspace://\` **MCP server** at \`/mcp\`. Agents are real actors — with attribution — even though the Agent run panel isn't built yet.
 
 ## What an agent can do
 
-- **Read**: \`workspace://specs\`, individual specs, their readiness, and tasks — as MCP resources
+- **Read**: \`workspace://specs\`, individual specs, their readiness, tasks, and its own sessions — as MCP resources
 - **Write**: the \`spec.propose_edit\`, \`task.create\`, and \`task.update\` tools — the *same* domain services and policy checks the web UI goes through (gated specs and illegal transitions are rejected identically)
+- **Work a task** (Phase 3.2): \`session.start\` → \`task.claim\` → \`task.submit_evidence\` → \`session.complete\`
 
 Agents authenticate with **bearer tokens** (\`atk_*\`); in dev, the seeder issues deterministic per-agent tokens. Every mutation is attributed to the agent's identity in the event log.
+
+## Agent sessions
+
+A **session** is one agent working one task. The rules the server enforces:
+
+- The task must be **approved** by a human before a session can start, and only one live session can hold a task
+- Claiming checks the agent's **trust tier** against the task's **risk**: green — any tier; amber — L1 or L2; red — L2 only
+- The agent **heartbeats** every 30 seconds; after three missed beats the session goes **stale** and the task is freed for another session
+- **Verification evidence** must include a test, a diff cluster, and a self-assessment for *every* acceptance criterion on the spec
+- If any criterion isn't passing, the session waits in **awaiting input** for a human; it cannot complete
+- Completing moves the task to **review** — a human still decides whether it's done
+
+Open any task in the Work Graph to see the sessions that worked it and what their evidence claims.
 
 ## See it live
 
 Run \`make demo-agent\`: it creates a gated draft spec, and the **readiness-lifter** demo agent connects over MCP and lifts it past the threshold — while the Spec Editor's readiness panel climbs in real time over SSE. With \`ANTHROPIC_API_KEY\` set the sections are drafted by Claude; without it, a deterministic mock drafter runs the same code path.
 
+Run \`make demo-session\`: it creates a ready task, and the **task-runner** demo agent works it through a full session while you watch the task panel. The agent's work is simulated; the lifecycle and every policy check are real.
+
 ## Not yet
 
-Agent sessions, elicitations, verification evidence, and the Agent run panel land in later Phase 3/4 slices. OAuth replaces dev tokens in a later slice too.`,
+Elicitations, the Agent run panel (live activity stream), and the morning digest land in later slices. OAuth replaces dev tokens in a later slice too.`,
       related: ['spec-editor-basics', 'the-eleven-primitives', 'task-lifecycle-and-risk'],
     },
   ],

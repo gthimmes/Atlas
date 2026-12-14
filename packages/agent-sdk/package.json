@@ -1,0 +1,30 @@
+{
+  "name": "@atlas/agent-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Procedural SDK for agents working Atlas tasks: one session per process, wrapping the workspace:// MCP endpoint (decisions.md §4).",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "echo \"(eslint wired in task #9)\" && exit 0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@atlas/schema": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.9.0",
+    "typescript": "5.6.3",
+    "vitest": "4.1.12"
+  }
+}

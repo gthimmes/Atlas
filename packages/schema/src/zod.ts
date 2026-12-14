@@ -225,6 +225,124 @@ export const Task = z.object({
   completed_at: Iso8601.nullable(),
 });
 
+// ─── Agent session + activity ──────────────────────────────────────────────
+
+export const AgentSession = z.object({
+  id: SessionId,
+  workspace: WorkspaceId,
+  agent_identity: AgentId,
+  accountable_human: UserId,
+  task: TaskId.nullable(),
+  parent_session: SessionId.nullable(),
+
+  model: z.string(),
+  tools_available: z.array(z.string()),
+  skills: z.array(z.string()),
+  mcp_endpoints: z.array(z.string()),
+
+  context_budget: z.object({
+    tokens_used: z.number().int().nonnegative(),
+    tokens_max: z.number().int().positive(),
+    compactions: z.number().int().nonnegative(),
+  }),
+  cost_acu: z.number().nonnegative(),
+  started_at: Iso8601,
+  last_heartbeat: Iso8601,
+  completed_at: Iso8601.nullable(),
+
+  sub_agents: z.array(SessionId),
+  activity_count: z.number().int().nonnegative(),
+
+  status: SessionStatus,
+  error: z.object({ code: z.string(), message: z.string() }).optional(),
+
+  emitted_decisions: z.array(AdrId),
+  verification_evidence: EvidenceId.nullable(),
+});
+
+export const ActivityKind = z.enum([
+  'read',
+  'edit',
+  'tool_call',
+  'reason',
+  'decision',
+  'elicit',
+  'subagent_spawn',
+  'compact',
+  'error',
+  'heartbeat',
+]);
+
+export const Activity = z.object({
+  id: ActivityId,
+  session: SessionId,
+  at: Iso8601,
+  kind: ActivityKind,
+  payload: z.object({
+    path: z.string().optional(),
+    diff_lines: z.object({ added: z.number(), removed: z.number() }).optional(),
+    tool: z.string().optional(),
+    args_redacted: z.record(z.string(), z.unknown()).optional(),
+    summary: z.string().optional(),
+    elicit_id: ElicitId.optional(),
+    sub_session: SessionId.optional(),
+  }),
+});
+
+// ─── Verification evidence ─────────────────────────────────────────────────
+
+export const Benchmark = z.object({
+  metric: z.string(),
+  baseline: z.number(),
+  result: z.number(),
+  unit: z.string(),
+  delta_pct: z.number(),
+});
+
+export const MediaArtifact = z.object({
+  kind: z.enum(['image', 'video', 'trace']),
+  url: z.string(),
+  caption: z.string(),
+  duration_sec: z.number().optional(),
+});
+
+export const DiffCluster = z.object({
+  intent: z.string(),
+  files: z.array(z.object({ path: z.string(), added: z.number(), removed: z.number() })),
+  commit_range: z.object({ from: GitSha, to: GitSha }),
+});
+
+export const SelfAssessment = z.object({
+  criterion: AcceptanceId,
+  status: AcceptanceStatus,
+  rationale: z.string(),
+  evidence_refs: z.array(z.string()),
+});
+
+export const Deviation = z.object({
+  from_spec_section: z.enum(['intent', 'constraints', 'acceptance', 'decisions']),
+  description: z.string(),
+  justification: z.string(),
+  escalate: z.boolean(),
+});
+
+export const VerificationEvidence = z.object({
+  id: EvidenceId,
+  session: SessionId,
+  task: TaskId,
+  submitted_at: Iso8601,
+  // decisions.md §3: every evidence blob carries its schema version.
+  schema_version: z.literal(1).optional(),
+
+  tests_added: z.array(TestRef),
+  tests_modified: z.array(TestRef),
+  benchmarks: z.array(Benchmark),
+  recordings: z.array(MediaArtifact),
+  diff_clusters: z.array(DiffCluster),
+  self_assessment: z.array(SelfAssessment),
+  deviations: z.array(Deviation),
+});
+
 // ─── Workspace / user / agent ──────────────────────────────────────────────
 
 export const Workspace = z.object({
@@ -295,6 +413,15 @@ export type ReadinessWeights = z.infer<typeof ReadinessWeights>;
 export type ReadinessBreakdown = z.infer<typeof ReadinessBreakdown>;
 export type Spec = z.infer<typeof Spec>;
 export type Task = z.infer<typeof Task>;
+export type AgentSession = z.infer<typeof AgentSession>;
+export type ActivityKind = z.infer<typeof ActivityKind>;
+export type Activity = z.infer<typeof Activity>;
+export type Benchmark = z.infer<typeof Benchmark>;
+export type MediaArtifact = z.infer<typeof MediaArtifact>;
+export type DiffCluster = z.infer<typeof DiffCluster>;
+export type SelfAssessment = z.infer<typeof SelfAssessment>;
+export type Deviation = z.infer<typeof Deviation>;
+export type VerificationEvidence = z.infer<typeof VerificationEvidence>;
 export type Workspace = z.infer<typeof Workspace>;
 export type User = z.infer<typeof User>;
 export type AgentIdentity = z.infer<typeof AgentIdentity>;

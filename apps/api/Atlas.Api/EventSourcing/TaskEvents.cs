@@ -15,6 +15,8 @@ public static class TaskEventKinds
     public const string BlocksChanged = "task.blocks_changed";
     public const string RiskChanged = "task.risk_changed";
     public const string Approved = "task.approved";
+    public const string Delegated = "task.delegated";
+    public const string DelegationEnded = "task.delegation_ended";
 }
 
 public sealed record TaskCreated(
@@ -54,3 +56,10 @@ public sealed record TaskRiskChanged(
 
 public sealed record TaskApproved(
     [property: JsonPropertyName("approved_by")] string ApprovedBy);
+
+public sealed record TaskDelegated(
+    [property: JsonPropertyName("session")] string Session);
+
+public sealed record TaskDelegationEnded(
+    [property: JsonPropertyName("session")] string Session,
+    [property: JsonPropertyName("reason")] string Reason);

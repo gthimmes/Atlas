@@ -12,6 +12,9 @@ public sealed record ToolError(string Code, string Message, bool Retryable = fal
     {
         "E_NOT_FOUND" => 404,
         "E_POLICY_DENIED" => 403,
+        "E_BUDGET_EXCEEDED" => 403,
+        "E_CONFLICT" => 409,
+        "E_SESSION_STALE" => 409,
         "E_RATE_LIMITED" => 429,
         _ => 400,
     };
